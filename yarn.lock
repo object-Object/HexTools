@@ -756,6 +756,7 @@ __metadata:
     typescript: "npm:~5.9.3"
     typescript-eslint: "npm:^8.48.0"
     vite: "npm:^8.0.0-beta.13"
+    wasmoon: "npm:^1.16.0"
     wouter: "npm:^3.9.0"
   dependenciesMeta:
     "@trivago/prettier-plugin-sort-imports@5.2.2":
@@ -1352,6 +1353,13 @@ __metadata:
   version: 0.0.9
   resolution: "@types/doctrine@npm:0.0.9"
   checksum: 10c0/cdaca493f13c321cf0cacd1973efc0ae74569633145d9e6fc1128f32217a6968c33bea1f858275239fe90c98f3be57ec8f452b416a9ff48b8e8c1098b20fa51c
+  languageName: node
+  linkType: hard
+
+"@types/emscripten@npm:1.39.10":
+  version: 1.39.10
+  resolution: "@types/emscripten@npm:1.39.10"
+  checksum: 10c0/c9adde9307d54efb5152931bfe99966fbe12fbd4d07663fb5cdc4cc1bd3a1f030882d50d4a27875b7b2d9713d160609e67b72e92177a021c9f4699ee5ac41035
   languageName: node
   linkType: hard
 
@@ -5277,6 +5285,17 @@ __metadata:
   bin:
     vite: bin/vite.js
   checksum: 10c0/e00e30071444a419f4cd35775af64c2fce5208a95eb05d50c9f646d6c32962bb0aa969dd07d44bc284f7c145846eaea98994864fd5100f45e7432db59e322c38
+  languageName: node
+  linkType: hard
+
+"wasmoon@npm:^1.16.0":
+  version: 1.16.0
+  resolution: "wasmoon@npm:1.16.0"
+  dependencies:
+    "@types/emscripten": "npm:1.39.10"
+  bin:
+    wasmoon: bin/wasmoon
+  checksum: 10c0/81e942a31fa69df23beca9ab0d5b345ffd97b5e1994151a7ad2387b75ee26d4993b192b1ea736492b0fbb7b5e71ec88434009c69eab67563e46b01075979ce71
   languageName: node
   linkType: hard
 

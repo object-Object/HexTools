@@ -1,0 +1,3 @@
+[submodule "HexLua"]
+	path = HexLua
+	url = https://github.com/ChloeTax/HexLua

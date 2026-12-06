@@ -9,10 +9,12 @@ import {
   DEFAULT_PATTERN_TYPE,
   GuiSpellcasting,
   HexCoord,
+  HexDir,
   PATTERN_TYPES,
   type ResolvedPattern,
 } from "@hextools/renderer/staffGrid";
 
+import { useHexVM } from "../../hooks/useHexVM";
 import type { HexToolsGridSettings } from "./StaffGrid.lib";
 import StaffGridControls from "./StaffGridControls";
 import StaffGridTimer from "./StaffGridTimer";
@@ -87,6 +89,8 @@ export default function StaffGridPage() {
     },
   });
 
+  const hexVM = useHexVM();
+
   const onPanToPattern = (pattern: ResolvedPattern) => {
     staffGridRef.current?.panToPattern(pattern);
   };
@@ -99,8 +103,29 @@ export default function StaffGridPage() {
     pattern: ResolvedPattern,
     newDrawTimeMs: number,
   ) => {
+    if (hexVM != null) {
+      hexVM.doStringSync(`
+        hexEmulator = platform.require("hexEmulator/Hexcasting")
+
+        local pattern = hexEmulator.Iotas.hexcasting.pattern
+
+        local hex = hexEmulator.Iotas.hexcasting.list:new({
+          pattern:new("${HexDir[pattern.pattern.startDir]}", "${pattern.pattern.signature}"),
+        })
+
+        local caster = Hexcasting.Iotas.hexcasting.null:new()
+
+        hex = Hexcasting.buildCast(hex, caster)
+
+        hex:eval()
+
+        print(hex.stack:display())
+      `);
+    }
+
     setDrawTimeMs(newDrawTimeMs);
     setPrevDrawTimeMs(drawTimeMs);
+
     if (settings.dynamicResolutionURL != null) {
       const url = new URL("/resolve", settings.dynamicResolutionURL);
       url.searchParams.append("signature", pattern.pattern.signature);
@@ -146,7 +171,10 @@ export default function StaffGridPage() {
 
       <StaffGridControls
         patterns={patterns}
-        patternsHandlers={patternsHandlers}
+        onPatternsChange={patternsHandlers.set}
+        onPatternsUndo={patternsHandlers.back}
+        onPatternsRedo={patternsHandlers.forward}
+        onPatternsClear={() => patternsHandlers.set([])}
         patternsHistory={patternsHistory}
         patternType={patternType}
         onPatternTypeChange={setPatternType}

@@ -1,9 +1,5 @@
 import { ActionIcon, Stack } from "@mantine/core";
-import {
-  useDisclosure,
-  type UseStateHistoryHandlers,
-  type UseStateHistoryValue,
-} from "@mantine/hooks";
+import { useDisclosure, type UseStateHistoryValue } from "@mantine/hooks";
 import {
   IconArrowBackUp,
   IconArrowForwardUp,
@@ -28,14 +24,20 @@ export interface StaffGridControlsProps
     StaffGridSettingsProps,
     Pick<StaffGridSidebarProps, "onPanToPattern"> {
   patterns: readonly ResolvedPattern[];
-  patternsHandlers: UseStateHistoryHandlers<readonly ResolvedPattern[]>;
+  onPatternsChange: (patterns: readonly ResolvedPattern[]) => unknown;
+  onPatternsUndo: () => unknown;
+  onPatternsRedo: () => unknown;
+  onPatternsClear: () => unknown;
   patternsHistory: UseStateHistoryValue<readonly ResolvedPattern[]>;
   onResetPanAndZoom: () => unknown;
 }
 
 export default function StaffGridControls({
   patterns,
-  patternsHandlers,
+  onPatternsChange,
+  onPatternsUndo,
+  onPatternsRedo,
+  onPatternsClear,
   patternsHistory,
   patternType,
   onPatternTypeChange,
@@ -71,7 +73,7 @@ export default function StaffGridControls({
 
         <ActionIcon
           {...staffGridButtonProps}
-          onClick={() => patternsHandlers.back()}
+          onClick={onPatternsUndo}
           disabled={patternsHistory.current === 0 || hasDynamicResolutionURL}
         >
           <IconArrowBackUp />
@@ -79,7 +81,7 @@ export default function StaffGridControls({
 
         <ActionIcon
           {...staffGridButtonProps}
-          onClick={() => patternsHandlers.forward()}
+          onClick={onPatternsRedo}
           disabled={
             patternsHistory.current === patternsHistory.history.length - 1
             || hasDynamicResolutionURL
@@ -90,7 +92,7 @@ export default function StaffGridControls({
 
         <ActionIcon
           {...staffGridButtonProps}
-          onClick={() => patternsHandlers.set([])}
+          onClick={onPatternsClear}
           disabled={patterns.length === 0}
         >
           <IconTrash />
@@ -103,7 +105,7 @@ export default function StaffGridControls({
 
       <StaffGridSidebar
         patterns={patterns}
-        onPatternsChange={patternsHandlers.set}
+        onPatternsChange={onPatternsChange}
         onPanToPattern={onPanToPattern}
         opened={sidebarOpen}
         onClose={closeSidebar}
