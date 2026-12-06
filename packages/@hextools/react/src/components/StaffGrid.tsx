@@ -170,14 +170,19 @@ export function StaffGrid({
     }
   };
 
-  const handleWheel = (event: React.WheelEvent) => {
+  const handleWheel = (event: WheelEvent) => {
     if (event.deltaY !== 0) {
+      event.preventDefault();
+
+      const isTrackpad = event.ctrlKey; // hack
+      const scale = isTrackpad ? 0.015 : 0.001;
+
       guiRef.current?.mouseZoomed({
         mousePos: {
           mouseX: mouseXRef.current,
           mouseY: mouseYRef.current,
         },
-        zoomMultiplier: 1 + event.deltaY * 0.001,
+        zoomMultiplier: 1 + event.deltaY * scale,
       });
     }
   };
@@ -239,9 +244,12 @@ export function StaffGrid({
   useEffect(() => {
     document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("keyup", handleKeyUp);
+    const canvas = canvasRef.current;
+    canvas?.addEventListener("wheel", handleWheel);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("keyup", handleKeyUp);
+      canvas?.removeEventListener("wheel", handleWheel);
     };
   }, []);
 
@@ -283,7 +291,6 @@ export function StaffGrid({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
-        onWheel={handleWheel}
         style={{
           width: "100%",
           height: "100%",
