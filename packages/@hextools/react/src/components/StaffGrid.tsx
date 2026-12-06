@@ -77,7 +77,10 @@ export function StaffGrid({
 
   const handlePointerDown = (event: React.PointerEvent) => {
     activePointerEvents.push(event);
-    if (updateMouseRefs(event) && !(event.buttons & MIDDLE_MOUSE_BUTTON)) {
+    if (
+      updateMouseRefs(event)
+      && !(event.buttons & MIDDLE_OR_RIGHT_MOUSE_BUTTON)
+    ) {
       guiRef.current?.mouseClicked({
         mouseX: mouseXRef.current,
         mouseY: mouseYRef.current,
@@ -124,7 +127,7 @@ export function StaffGrid({
     if (updateMouseRefs(event)) {
       if (
         activePointerEvents.length === 2
-        || event.buttons & MIDDLE_MOUSE_BUTTON
+        || event.buttons & MIDDLE_OR_RIGHT_MOUSE_BUTTON
       ) {
         guiRef.current?.mousePanned({
           mouseX: event.movementX,
@@ -187,6 +190,10 @@ export function StaffGrid({
     }
   };
 
+  const handleContextMenu = (event: PointerEvent) => {
+    event.preventDefault();
+  };
+
   const handleKeyDown = (event: KeyboardEvent) => {
     isCtrlDownRef.current = event.ctrlKey;
   };
@@ -246,10 +253,12 @@ export function StaffGrid({
     document.addEventListener("keyup", handleKeyUp);
     const canvas = canvasRef.current;
     canvas?.addEventListener("wheel", handleWheel);
+    canvas?.addEventListener("contextmenu", handleContextMenu);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("keyup", handleKeyUp);
       canvas?.removeEventListener("wheel", handleWheel);
+      canvas?.removeEventListener("contextmenu", handleContextMenu);
     };
   }, []);
 
@@ -317,3 +326,5 @@ function maybeResizeCanvas(
 }
 
 const MIDDLE_MOUSE_BUTTON = 4;
+const RIGHT_MOUSE_BUTTON = 2;
+const MIDDLE_OR_RIGHT_MOUSE_BUTTON = MIDDLE_MOUSE_BUTTON | RIGHT_MOUSE_BUTTON;
