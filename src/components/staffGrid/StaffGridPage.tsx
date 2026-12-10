@@ -9,7 +9,6 @@ import {
   DEFAULT_PATTERN_TYPE,
   GuiSpellcasting,
   HexCoord,
-  HexDir,
   PATTERN_TYPES,
   type ResolvedPattern,
 } from "@hextools/renderer/staffGrid";
@@ -104,23 +103,11 @@ export default function StaffGridPage() {
     newDrawTimeMs: number,
   ) => {
     if (hexVM != null) {
-      hexVM.doStringSync(`
-        hexEmulator = platform.require("hexEmulator/Hexcasting")
-
-        local pattern = hexEmulator.Iotas.hexcasting.pattern
-
-        local hex = hexEmulator.Iotas.hexcasting.list:new({
-          pattern:new("${HexDir[pattern.pattern.startDir]}", "${pattern.pattern.signature}"),
-        })
-
-        local caster = Hexcasting.Iotas.hexcasting.null:new()
-
-        hex = Hexcasting.buildCast(hex, caster)
-
-        hex:eval()
-
-        print(hex.stack:display())
-      `);
+      const { resolutionType, stack } = hexVM.executePattern(
+        pattern.pattern.startDir,
+        pattern.pattern.signature,
+      );
+      console.log(resolutionType, stack);
     }
 
     setDrawTimeMs(newDrawTimeMs);
@@ -174,7 +161,10 @@ export default function StaffGridPage() {
         onPatternsChange={patternsHandlers.set}
         onPatternsUndo={patternsHandlers.back}
         onPatternsRedo={patternsHandlers.forward}
-        onPatternsClear={() => patternsHandlers.set([])}
+        onPatternsClear={() => {
+          patternsHandlers.set([]);
+          hexVM?.reset();
+        }}
         patternsHistory={patternsHistory}
         patternType={patternType}
         onPatternTypeChange={setPatternType}
