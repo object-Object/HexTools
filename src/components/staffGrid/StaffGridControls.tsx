@@ -65,30 +65,36 @@ export default function StaffGridControls({
           <IconMenu2 />
         </ActionIcon>
 
-        <StaffGridPalette
-          patternType={patternType}
-          onPatternTypeChange={onPatternTypeChange}
-          disabled={hasDynamicResolutionURL}
-        />
+        {!settings.evaluatePatterns && (
+          <>
+            <StaffGridPalette
+              patternType={patternType}
+              onPatternTypeChange={onPatternTypeChange}
+              disabled={hasDynamicResolutionURL}
+            />
 
-        <ActionIcon
-          {...staffGridButtonProps}
-          onClick={onPatternsUndo}
-          disabled={patternsHistory.current === 0 || hasDynamicResolutionURL}
-        >
-          <IconArrowBackUp />
-        </ActionIcon>
+            <ActionIcon
+              {...staffGridButtonProps}
+              onClick={onPatternsUndo}
+              disabled={
+                patternsHistory.current === 0 || hasDynamicResolutionURL
+              }
+            >
+              <IconArrowBackUp />
+            </ActionIcon>
 
-        <ActionIcon
-          {...staffGridButtonProps}
-          onClick={onPatternsRedo}
-          disabled={
-            patternsHistory.current === patternsHistory.history.length - 1
-            || hasDynamicResolutionURL
-          }
-        >
-          <IconArrowForwardUp />
-        </ActionIcon>
+            <ActionIcon
+              {...staffGridButtonProps}
+              onClick={onPatternsRedo}
+              disabled={
+                patternsHistory.current === patternsHistory.history.length - 1
+                || hasDynamicResolutionURL
+              }
+            >
+              <IconArrowForwardUp />
+            </ActionIcon>
+          </>
+        )}
 
         <ActionIcon
           {...staffGridButtonProps}

@@ -16,6 +16,7 @@ import {
 import { useHexVM } from "../../hooks/useHexVM";
 import type { HexToolsGridSettings } from "./StaffGrid.lib";
 import StaffGridControls from "./StaffGridControls";
+import StaffGridStack from "./StaffGridStack";
 import StaffGridTimer from "./StaffGridTimer";
 
 export default function StaffGridPage() {
@@ -25,12 +26,23 @@ export default function StaffGridPage() {
     readonly ResolvedPattern[]
   >([]);
 
+  const [stack, setStack] = useState<readonly string[]>([]);
+
   // HACK
   const latestPatternsRef = useRef(patterns);
   // eslint-disable-next-line react-hooks/refs
   latestPatternsRef.current = patterns;
 
-  const [patternType, setPatternType] = useState(DEFAULT_PATTERN_TYPE);
+  const resolvePattern = (pattern: ResolvedPattern) => {
+    patternsHandlers.set(
+      latestPatternsRef.current.map((other) =>
+        HexCoord.equals(pattern.origin, other.origin)
+        && pattern.pattern.signature === other.pattern.signature
+          ? { ...other, type: pattern.type }
+          : other,
+      ),
+    );
+  };
 
   const [drawTimeMs, setDrawTimeMs] = useState<number | null>(null);
   const [prevDrawTimeMs, setPrevDrawTimeMs] = useState<number | null>(null);
@@ -42,6 +54,7 @@ export default function StaffGridPage() {
       isTouchscreen,
     }),
     showDrawTime: false,
+    evaluatePatterns: false,
     dynamicResolutionURL: null,
   };
 
@@ -50,21 +63,45 @@ export default function StaffGridPage() {
     defaultValue: defaultSettings,
   });
 
-  const hasDynamicResolutionURL = settings.dynamicResolutionURL != null;
-  const [prevHasDynamicResolutionURL, setPrevHasDynamicResolutionURL] =
-    useState(hasDynamicResolutionURL);
-  if (hasDynamicResolutionURL !== prevHasDynamicResolutionURL) {
-    setPrevHasDynamicResolutionURL(hasDynamicResolutionURL);
-    setPatternType(
-      hasDynamicResolutionURL ? PATTERN_TYPES.Unresolved : DEFAULT_PATTERN_TYPE,
-    );
+  const isDynamicPatternResolving =
+    settings.evaluatePatterns || settings.dynamicResolutionURL != null;
+  const defaultPatternType = isDynamicPatternResolving
+    ? PATTERN_TYPES.Unresolved
+    : DEFAULT_PATTERN_TYPE;
+  const [patternType, setPatternType] = useState(DEFAULT_PATTERN_TYPE);
+
+  const [prevIsDynamicPatternResolving, setPrevIsDynamicPatternResolving] =
+    useState(isDynamicPatternResolving);
+  if (isDynamicPatternResolving !== prevIsDynamicPatternResolving) {
+    setPrevIsDynamicPatternResolving(isDynamicPatternResolving);
+    setPatternType(defaultPatternType);
   }
+
+  const hexVM = useHexVM();
+
+  const onPatternsUndo = () => {
+    if (!settings.evaluatePatterns) {
+      patternsHandlers.back();
+    }
+  };
+
+  const onPatternsRedo = () => {
+    if (!settings.evaluatePatterns) {
+      patternsHandlers.forward();
+    }
+  };
+
+  const onPatternsClear = () => {
+    patternsHandlers.set([]);
+    hexVM?.reset();
+    setStack([]);
+  };
 
   useHotkeys([
     ["Escape", () => staffGridRef.current?.cancelPattern()],
-    ["mod+Z", () => patternsHandlers.back()],
-    ["mod+Y", () => patternsHandlers.forward()],
-    ["mod+shift+Z", () => patternsHandlers.forward()],
+    ["mod+Z", () => onPatternsUndo()],
+    ["mod+Y", () => onPatternsRedo()],
+    ["mod+shift+Z", () => onPatternsRedo()],
   ]);
 
   useDeviceMotion({
@@ -80,16 +117,14 @@ export default function StaffGridPage() {
         case "none":
           break;
         case "undo":
-          patternsHandlers.back();
+          onPatternsUndo();
           break;
         case "clear":
-          patternsHandlers.set([]);
+          onPatternsClear();
           break;
       }
     },
   });
-
-  const hexVM = useHexVM();
 
   const onPanToPattern = (pattern: ResolvedPattern) => {
     staffGridRef.current?.panToPattern(pattern);
@@ -106,12 +141,17 @@ export default function StaffGridPage() {
     setDrawTimeMs(newDrawTimeMs);
     setPrevDrawTimeMs(drawTimeMs);
 
-    if (hexVM != null) {
+    if (hexVM != null && settings.evaluatePatterns) {
       const { resolutionType, stack } = hexVM.executePattern(
         pattern.pattern.startDir,
         pattern.pattern.signature,
       );
-      console.log(resolutionType, stack);
+      setTimeout(() => {
+        // HACK: if we don't do this in a timeout, it runs before the patterns have updated in state, so the pattern disappears
+        resolvePattern({ ...pattern, type: PATTERN_TYPES[resolutionType] });
+        // do this in the same timeout for consistency
+        setStack(stack);
+      }, 1);
     } else if (settings.dynamicResolutionURL != null) {
       const url = new URL("/resolve", settings.dynamicResolutionURL);
       url.searchParams.append("signature", pattern.pattern.signature);
@@ -125,14 +165,7 @@ export default function StaffGridPage() {
           ? resolveResponseToType[rawType as keyof typeof resolveResponseToType]
           : PATTERN_TYPES.Unresolved;
 
-      patternsHandlers.set(
-        latestPatternsRef.current.map((other) =>
-          HexCoord.equals(pattern.origin, other.origin)
-          && pattern.pattern.signature === other.pattern.signature
-            ? { ...other, type }
-            : other,
-        ),
-      );
+      resolvePattern({ ...pattern, type });
     }
   };
 
@@ -158,12 +191,9 @@ export default function StaffGridPage() {
       <StaffGridControls
         patterns={patterns}
         onPatternsChange={patternsHandlers.set}
-        onPatternsUndo={patternsHandlers.back}
-        onPatternsRedo={patternsHandlers.forward}
-        onPatternsClear={() => {
-          patternsHandlers.set([]);
-          hexVM?.reset();
-        }}
+        onPatternsUndo={onPatternsUndo}
+        onPatternsRedo={onPatternsRedo}
+        onPatternsClear={onPatternsClear}
         patternsHistory={patternsHistory}
         patternType={patternType}
         onPatternTypeChange={setPatternType}
@@ -173,6 +203,10 @@ export default function StaffGridPage() {
         onPanToPattern={onPanToPattern}
         onResetPanAndZoom={onResetPanAndZoom}
       />
+
+      {settings.evaluatePatterns && stack.length > 0 && (
+        <StaffGridStack stack={stack} />
+      )}
     </>
   );
 }

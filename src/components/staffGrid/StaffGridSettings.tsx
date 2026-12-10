@@ -49,6 +49,7 @@ export default function StaffGridSettings({
     enableEditingPatterns,
     autoPatternType,
     showDrawTime,
+    evaluatePatterns,
     dynamicResolutionURL,
   } = settings;
 
@@ -151,17 +152,30 @@ export default function StaffGridSettings({
           />
 
           <Switch
+            label="Evaluate Patterns"
+            checked={evaluatePatterns}
+            onChange={(event) =>
+              onSettingsChange({
+                ...settings,
+                evaluatePatterns: event.currentTarget.checked,
+                autoPatternType: !event.currentTarget.checked,
+                enableEditingPatterns: !event.currentTarget.checked,
+              })
+            }
+          />
+
+          <Switch
             label="Click To Edit Patterns"
             checked={enableEditingPatterns}
             onChange={getSwitchSetter("enableEditingPatterns")}
-            disabled={dynamicResolutionURL != null}
+            disabled={evaluatePatterns || dynamicResolutionURL != null}
           />
 
           <Switch
             label="Automatically Set Pattern Color"
             checked={autoPatternType}
             onChange={getSwitchSetter("autoPatternType")}
-            disabled={dynamicResolutionURL != null}
+            disabled={evaluatePatterns || dynamicResolutionURL != null}
           />
 
           <Switch
@@ -247,8 +261,8 @@ export default function StaffGridSettings({
                     onSettingsChange({
                       ...settings,
                       dynamicResolutionURL: event.currentTarget.value || null,
-                      autoPatternType: false,
-                      enableEditingPatterns: false,
+                      autoPatternType: !event.currentTarget.value,
+                      enableEditingPatterns: !event.currentTarget.value,
                     })
                   }
                 />
