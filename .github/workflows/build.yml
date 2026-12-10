@@ -21,6 +21,7 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
+          # 26.14.0 crashes with a very obscure internal error, so pin for now
           node-version: 26.13.1
           cache: yarn
 
