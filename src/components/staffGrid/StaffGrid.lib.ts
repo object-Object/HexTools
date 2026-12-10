@@ -8,5 +8,6 @@ export const staffGridButtonProps = {
 } satisfies ActionIconProps;
 
 export interface HexToolsGridSettings extends GuiSpellcastingSettings {
+  showDrawTime: boolean;
   dynamicResolutionURL: string | null;
 }

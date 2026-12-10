@@ -41,6 +41,7 @@ export default function StaffGridPage() {
     ...GuiSpellcasting.getDefaultSettings({
       isTouchscreen,
     }),
+    showDrawTime: false,
     dynamicResolutionURL: null,
   };
 
@@ -102,18 +103,16 @@ export default function StaffGridPage() {
     pattern: ResolvedPattern,
     newDrawTimeMs: number,
   ) => {
+    setDrawTimeMs(newDrawTimeMs);
+    setPrevDrawTimeMs(drawTimeMs);
+
     if (hexVM != null) {
       const { resolutionType, stack } = hexVM.executePattern(
         pattern.pattern.startDir,
         pattern.pattern.signature,
       );
       console.log(resolutionType, stack);
-    }
-
-    setDrawTimeMs(newDrawTimeMs);
-    setPrevDrawTimeMs(drawTimeMs);
-
-    if (settings.dynamicResolutionURL != null) {
+    } else if (settings.dynamicResolutionURL != null) {
       const url = new URL("/resolve", settings.dynamicResolutionURL);
       url.searchParams.append("signature", pattern.pattern.signature);
       const response = await fetch(url, {

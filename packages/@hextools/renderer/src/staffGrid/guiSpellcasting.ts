@@ -36,7 +36,6 @@ export interface GuiSpellcastingSettings {
   shakeAction: "none" | "undo" | "clear";
   enableEditingPatterns: boolean;
   autoPatternType: boolean;
-  showDrawTime: boolean;
 }
 
 export const MIN_GRID_ZOOM = 0.25;
@@ -660,7 +659,6 @@ export class GuiSpellcasting {
       zappyOnShake: false,
       enableEditingPatterns: true,
       autoPatternType: true,
-      showDrawTime: false,
     };
   }
 }
