@@ -110,6 +110,7 @@ export function useRequestDeviceMotionPermission(): UseRequestDeviceMotionPermis
         setCanRequestPermission(hasPermission);
         return hasPermission;
       } catch (err) {
+        // eslint-disable-next-line no-console
         console.warn("Failed to request DeviceMotionEvent permission", err);
         setHasPermission(false);
         setCanRequestPermission(false);
