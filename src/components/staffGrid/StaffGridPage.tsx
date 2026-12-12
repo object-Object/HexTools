@@ -148,6 +148,7 @@ export default function StaffGridPage() {
       );
       setTimeout(() => {
         // HACK: if we don't do this in a timeout, it runs before the patterns have updated in state, so the pattern disappears
+        // TODO: we could return the type instead?
         resolvePattern({ ...pattern, type: PATTERN_TYPES[resolutionType] });
         // do this in the same timeout for consistency
         setStack(stack);

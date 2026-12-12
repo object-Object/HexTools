@@ -46,19 +46,24 @@ local cast = buildCast()
 ---@return ExecutePatternResult
 function executePattern(direction, signature)
     -- setup
-    local hex = Hexcasting.Iotas.hexcasting.list:new({
-        Hexcasting.Iotas.hexcasting.pattern:new(direction, signature),
-    })
+    local hex = Hexcasting.Iotas.hexcasting.pattern:new(direction, signature)
     cast.continuations:push(Hexcasting.Iotas.hexcasting.FrameEvaluate:new(hex))
 
     -- execute
     local prevStack = cast.stack:copy()
     local prevDepth = cast.data.hexcasting and cast.data.hexcasting.introDepth.number or 0
+    local prevConsidering = cast.data.hexcasting and cast.data.hexcasting.considering.bool or false
     local ok, err = pcall(cast.eval, cast)
 
     local resolutionType
     if ok then
-        if cast.data.hexcasting.introDepth.number > 0 and prevDepth > 0 then
+        if
+            not cast.data.hexcasting.considering.bool
+            and (
+                cast.data.hexcasting.introDepth.number > 0 and prevDepth > 0
+                or prevConsidering
+            )
+        then
             resolutionType = "Escaped"
         else
             resolutionType = "Evaluated"
